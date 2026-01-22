@@ -96,6 +96,14 @@ class WebSocketManager:
             "data": stats_data,
             "timestamp": datetime.utcnow().isoformat()
         })
+    
+    async def broadcast_viewer_update(self, viewer_data: Dict[Any, Any]):
+        """Diffuse une mise à jour du nombre de spectateurs"""
+        await self.broadcast({
+            "type": "viewer_update",
+            "data": viewer_data,
+            "timestamp": datetime.utcnow().isoformat()
+        })
 
 
 # Instance globale
