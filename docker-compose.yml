@@ -1,0 +1,118 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: tiktok_osint_postgres
+    environment:
+      POSTGRES_USER: tiktok_osint
+      POSTGRES_PASSWORD: secure_password_2026
+      POSTGRES_DB: tiktok_osint
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"  # Port non-standard
+    networks:
+      - tiktok_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tiktok_osint"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis (pour Celery si nécessaire)
+  redis:
+    image: redis:7-alpine
+    container_name: tiktok_osint_redis
+    ports:
+      - "6380:6379"  # Port non-standard
+    networks:
+      - tiktok_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend FastAPI
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tiktok_osint_backend
+    environment:
+      - POSTGRES_USER=tiktok_osint
+      - POSTGRES_PASSWORD=secure_password_2026
+      - POSTGRES_DB=tiktok_osint
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - BACKEND_PORT=8765
+      - FRONTEND_PORT=3456
+      - DEBUG=false
+    volumes:
+      - ./backend:/app
+      - recordings_data:/app/data/recordings
+      - exports_data:/app/data/exports
+    ports:
+      - "8765:8765"  # Port non-standard pour l'API
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - tiktok_network
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8765 --reload
+
+  # Frontend Vue.js
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: tiktok_osint_frontend
+    environment:
+      - VITE_API_URL=http://backend:8765
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3456:3456"  # Port non-standard pour le frontend
+    depends_on:
+      - backend
+    networks:
+      - tiktok_network
+    restart: unless-stopped
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: tiktok_osint_nginx
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - tiktok_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  recordings_data:
+    driver: local
+  exports_data:
+    driver: local
+
+networks:
+  tiktok_network:
+    driver: bridge

@@ -1,0 +1,76 @@
+# Development docker-compose (pour développement local)
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tiktok_osint_postgres_dev
+    environment:
+      POSTGRES_USER: tiktok_osint
+      POSTGRES_PASSWORD: dev_password
+      POSTGRES_DB: tiktok_osint
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - tiktok_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: tiktok_osint_redis_dev
+    ports:
+      - "6380:6379"
+    networks:
+      - tiktok_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tiktok_osint_backend_dev
+    environment:
+      - POSTGRES_USER=tiktok_osint
+      - POSTGRES_PASSWORD=dev_password
+      - POSTGRES_DB=tiktok_osint
+      - POSTGRES_HOST=postgres
+      - REDIS_HOST=redis
+      - DEBUG=true
+    volumes:
+      - ./backend:/app
+      - dev_recordings:/app/data/recordings
+      - dev_exports:/app/data/exports
+    ports:
+      - "8765:8765"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tiktok_network
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8765 --reload
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: tiktok_osint_frontend_dev
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3456:3456"
+    depends_on:
+      - backend
+    networks:
+      - tiktok_network
+    environment:
+      - NODE_ENV=development
+
+volumes:
+  postgres_dev_data:
+  dev_recordings:
+  dev_exports:
+
+networks:
+  tiktok_network:
+    driver: bridge
