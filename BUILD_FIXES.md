@@ -5,6 +5,7 @@
 ### 1. ❌ Erreur: TikTokLive==5.0.10 introuvable
 
 **Erreur:**
+
 ```
 ERROR: Could not find a version that satisfies the requirement TikTokLive==5.0.10
 ```
@@ -12,6 +13,7 @@ ERROR: Could not find a version that satisfies the requirement TikTokLive==5.0.1
 **Cause:** La version 5.0.10 n'existe pas dans PyPI. Les versions disponibles vont de 5.0.0 à 5.0.8, puis sautent à 6.x.
 
 **Solution:** Mise à jour vers la dernière version stable
+
 ```diff
 - TikTokLive==5.0.10
 + TikTokLive==6.6.5
@@ -20,6 +22,7 @@ ERROR: Could not find a version that satisfies the requirement TikTokLive==5.0.1
 ### 2. ❌ Erreur: Attribut 'metadata' réservé par SQLAlchemy
 
 **Erreur:**
+
 ```
 sqlalchemy.exc.InvalidRequestError: Attribute name 'metadata' is reserved when using the Declarative API.
 ```
@@ -29,6 +32,7 @@ sqlalchemy.exc.InvalidRequestError: Attribute name 'metadata' is reserved when u
 **Solution:** Renommage de tous les champs `metadata` en `extra_data`
 
 Fichier: `backend/app/models.py`
+
 ```diff
 # Dans LiveSession
 - metadata = Column(JSON)
@@ -46,6 +50,7 @@ Fichier: `backend/app/models.py`
 ### 3. ❌ Erreur: `regex` supprimé dans Pydantic 2.x
 
 **Erreur:**
+
 ```
 pydantic.errors.PydanticUserError: `regex` is removed. use `pattern` instead
 ```
@@ -55,6 +60,7 @@ pydantic.errors.PydanticUserError: `regex` is removed. use `pattern` instead
 **Solution:** Remplacement de `regex` par `pattern`
 
 Fichier: `backend/app/schemas.py`
+
 ```diff
 class ExportRequest(BaseModel):
 -   export_type: str = Field(..., regex="^(full|session|account|date_range)$")
@@ -79,6 +85,7 @@ tiktok_osint_redis      Up (healthy)        0.0.0.0:6380->6379/tcp
 ```
 
 ### Logs Backend
+
 ```
 INFO:     Uvicorn running on http://0.0.0.0:8765 (Press CTRL+C to quit)
 INFO:     Started server process
@@ -89,6 +96,7 @@ INFO:     Application startup complete.
 ```
 
 ### Logs Frontend
+
 ```
   VITE v5.4.21  ready in 1549 ms
   ➜  Local:   http://localhost:3456/
@@ -98,6 +106,7 @@ INFO:     Application startup complete.
 ## 📦 Versions Finales des Dépendances
 
 ### Backend (requirements.txt)
+
 ```python
 fastapi==0.115.0
 uvicorn[standard]==0.32.0
