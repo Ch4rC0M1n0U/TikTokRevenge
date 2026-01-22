@@ -124,8 +124,8 @@ class SearchResponse(BaseModel):
 
 # Export
 class ExportRequest(BaseModel):
-    export_type: str = Field(..., regex="^(full|session|account|date_range)$")
-    format: str = Field(default="json", regex="^(json|csv)$")
+    export_type: str = Field(..., pattern="^(full|session|account|date_range)$")
+    format: str = Field(default="json", pattern="^(json|csv)$")
     session_ids: Optional[List[int]] = None
     account_ids: Optional[List[int]] = None
     date_from: Optional[datetime] = None

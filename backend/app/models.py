@@ -45,7 +45,7 @@ class LiveSession(Base):
     like_count = Column(BigInteger, default=0)
     total_messages = Column(Integer, default=0)
     recording_status = Column(String(50), default="pending")  # pending, recording, completed, error
-    metadata = Column(JSON)
+    extra_data = Column(JSON)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
     # Relations
@@ -75,7 +75,7 @@ class ChatMessage(Base):
     user_id = Column(String(255), index=True)
     message = Column(Text, nullable=False)
     timestamp = Column(DateTime(timezone=True), nullable=False, index=True)
-    metadata = Column(JSON)  # badges, avatar, etc.
+    extra_data = Column(JSON)  # badges, avatar, etc.
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
     # Relations
@@ -131,7 +131,7 @@ class Recording(Base):
     format = Column(String(20), default="mp4")
     resolution = Column(String(20))
     bitrate = Column(Integer)
-    metadata = Column(JSON)
+    extra_data = Column(JSON)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
     # Relations
